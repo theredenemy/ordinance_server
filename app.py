@@ -31,8 +31,6 @@ import ipaddress
 import paramiko
 import UploadFiles
 import pathlib
-from wsgiref import types
-import logging
 from urllib.parse import urlparse
 from collections import Counter
 
@@ -46,7 +44,6 @@ import io
 import qrcode
 from pyzbar.pyzbar import decode
 import config_comments
-import hass_api
 
 no_log_endpoints = ["/server/status", "/ord/players/api/senddata", "/ord/players/api/clear"]
 config_file = "ORDINANCE.ini"
@@ -56,7 +53,8 @@ client_config_file = "Client.ini"
 chat_db = "chat.db"
 auth_db = "auth.db"
 render_inputs_thread_queue = 0
-
+if not os.path.isfile(os.path.join("static", "vgui", "styles", "greensteam", "greensteam.css")):
+    os.system("git submodule update --init --recursive")
 parent_log_request = serving.WSGIRequestHandler.log_request
 parent_handle_func = serving.WSGIRequestHandler.handle
 dont_render = False

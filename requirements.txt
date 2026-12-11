@@ -9,3 +9,6 @@ pyzbar==0.1.9
 qrcode[all]==8.2
 numpy==2.5.4
 pillow==13.0.0
+# adding this for BC Time Zone
+tzdata==2026.6
+tzlocal==5.4.5

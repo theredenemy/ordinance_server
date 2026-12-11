@@ -1,16 +1,21 @@
 <!DOCTYPE html>
+<head>
+    <link rel = "stylesheet" href = "{{ url_for('static', filename = 'vgui/styles/greensteam/greensteam.css') }}">
+</head>
 <html>
-    <form method="post">
-        Inputs : <input name="inputs" value="{{ inputs }}"/>
-        <button type="submit" class="btn-add" name="submit-btn" value="sub1">Submit</button>
-    </form>
-    <form method="post">
-        Mode : <input name="mode" value="{{ mode }}"/>
-        <button type="submit" class="btn-add" name="submit-btn2" value="sub2">Submit</button>
-    </form>
-    <form method="post">
-        Pawn State : <input name="state" value="{{ state }}"/>
-        <button type="submit" class="btn-add" name="submit-btn3" value="sub3">Submit</button>
-    </form>
-    <li><a href="/ord/input/render">RENDER</a></li>
+    <div class=window name="ORDINANCE">
+        <form method="post">
+            Inputs : <input name="inputs" value="{{ inputs }}"/>
+            <button type="submit" class="btn-add" name="submit-btn" value="sub1">Submit</button>
+        </form>
+        <form method="post">
+            Mode : <input name="mode" value="{{ mode }}"/>
+            <button type="submit" class="btn-add" name="submit-btn2" value="sub2">Submit</button>
+        </form>
+        <form method="post">
+            Pawn State : <input name="state" value="{{ state }}"/>
+            <button type="submit" class="btn-add" name="submit-btn3" value="sub3">Submit</button>
+        </form>
+        <li><a href="/ord/input/render">RENDER</a></li>
+    </div>
 </html>
