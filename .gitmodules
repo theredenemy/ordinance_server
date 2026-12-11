@@ -1,0 +1,3 @@
+[submodule "static/vgui"]
+	path = static/vgui
+	url = https://github.com/AlpyneDreams/vgui.css
