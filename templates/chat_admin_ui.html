@@ -31,7 +31,7 @@
                         <td><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;False</code></td>
                     {% endif %}
                     <td><code>&nbsp;&nbsp;&nbsp;&nbsp;</code></td>
-                    <td><button type="button" class="btn-del" onclick="if (confirm('Delete?')) window.location.href='/ord/chat/admin?delete={{ message_t }}' ">Delete</a></td>
+                    <td><a href="/ord/chat/admin?delete={{ message_t }}" class="btn-del" onclick="return confirm('Delete?')">Delete</a></td>
                 </tr>
                 {% endfor %}
             </table>
