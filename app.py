@@ -33,7 +33,7 @@ import UploadFiles
 import pathlib
 from urllib.parse import urlparse
 from collections import Counter
-
+from PIL import Image
 import wave
 import numpy as np
 import srctools.vtf as vtf
@@ -144,7 +144,7 @@ server_start_timestamp = int(time.time())
 
 UPLOAD_FOLDER = 'ord_play/render'
 ALLOWED_EXTENSIONS = {'dat', 'vtf'}
-ALLOWED_VIDEO_DATA_EXTENSIONS = {'mp4', 'mkv'}
+ALLOWED_VIDEO_DATA_EXTENSIONS = {'mp4', 'mkv', 'gif', 'mov'}
 app = Flask(__name__)
 if not os.path.isdir(UPLOAD_FOLDER):
     os.makedirs(UPLOAD_FOLDER)
@@ -807,6 +807,7 @@ def video_data_ui():
         return "FUCK YOU BREAK", 403
     delete_button_trigger = request.args.get("delete")
     downloadqr = request.args.get("downloadqr")
+    downloadqr_vtf = request.args.get("vtf")
     if delete_button_trigger:
         video_data_dir = os.path.join(data_dir, delete_button_trigger)
         if os.path.isdir(video_data_dir):
@@ -819,14 +820,16 @@ def video_data_ui():
             img_io = io.BytesIO()
             img.save(img_io)
             img_io.seek(0)
-            # vtf_io = io.BytesIO()
-            # open_img = Image.open(img_io)
-            # rgb_data = open_img.resize((128, 128)).convert("RGB").tobytes()
-            # vtf_data = vtf.VTF(128, 128)
-            # vtf_frame = vtf_data.get(frame=0)
-            # vtf_frame.copy_from(rgb_data, format=vtf.ImageFormats.RGB888)
-            # vtf_data.save(vtf_io)
-            # vtf_io.seek(0)
+            if int(downloadqr_vtf) == 1:
+                vtf_io = io.BytesIO()
+                open_img = Image.open(img_io)
+                rgb_data = open_img.resize((128, 128)).convert("RGB").tobytes()
+                vtf_data = vtf.VTF(128, 128)
+                vtf_frame = vtf_data.get(frame=0)
+                vtf_frame.copy_from(rgb_data, format=vtf.ImageFormats.RGB888)
+                vtf_data.save(vtf_io)
+                vtf_io.seek(0)
+                return send_file(vtf_io, as_attachment=True, download_name=f"{downloadqr}_PULLDATA.vtf")
 
             return send_file(img_io, as_attachment=True, download_name=f"{downloadqr}_PULLDATA.png")
         else:
