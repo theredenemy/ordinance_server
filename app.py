@@ -824,7 +824,8 @@ def video_data_ui():
                 vtf_io = io.BytesIO()
                 open_img = Image.open(img_io)
                 rgb_data = open_img.resize((128, 128)).convert("RGB").tobytes()
-                vtf_data = vtf.VTF(128, 128)
+                # Why
+                vtf_data = vtf.VTF(width=128, height=128, fmt=vtf.ImageFormats.DXT1, version=(7, 2))
                 vtf_frame = vtf_data.get(frame=0)
                 vtf_frame.copy_from(rgb_data, format=vtf.ImageFormats.RGB888)
                 vtf_data.save(vtf_io)
