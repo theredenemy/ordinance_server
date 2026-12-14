@@ -807,7 +807,7 @@ def video_data_ui():
         return "FUCK YOU BREAK", 403
     delete_button_trigger = request.args.get("delete")
     downloadqr = request.args.get("downloadqr")
-    downloadqr_vtf = request.args.get("vtf")
+    downloadqr_vtf = request.args.get("vtf", '0')
     if delete_button_trigger:
         video_data_dir = os.path.join(data_dir, delete_button_trigger)
         if os.path.isdir(video_data_dir):
