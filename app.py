@@ -44,6 +44,9 @@ import io
 import qrcode
 from pyzbar.pyzbar import decode
 import config_comments
+from ollama import Client
+from collections import deque
+from srcds.rcon import RconConnection
 
 no_log_endpoints = ["/server/status", "/ord/players/api/senddata", "/ord/players/api/clear"]
 config_file = "ORDINANCE.ini"
@@ -126,6 +129,18 @@ user = configHelper.read_config(config_file, "sftp", "user", default_value="fsky
 ssh_keyfile = configHelper.read_config(config_file, "sftp", "key", default_value=os.path.join(os.getcwd(), "ssh_key", "id_rsa"))
 ip_ban_redirect = configHelper.read_config(config_file, "ip_ban", "ip_ban_redirect", is_bool=True, default_value=True)
 ip_ban_url = configHelper.read_config(config_file, "ip_ban", "ip_ban_url", default_value="https://www.youtube.com/watch?v=Elj4zDLqJvw")
+# ollama
+use_ollama = configHelper.read_config(config_file, "ollama", "use_ollama", is_bool=True, default_value=False)
+ollama_url = configHelper.read_config(config_file, "ollama", "ollama_url", default_value="http://127.0.0.1:11434")
+ollama_model = configHelper.read_config(config_file, "ollama", "ollama_model", default_value="qwen2.5:3b")
+ollama_system_prompt = configHelper.read_config(config_file, "ollama", "ollama_system_prompt", default_value="ADD A PROMPT HERE")
+# rcon
+rcon_host = configHelper.read_config(config_file, "rcon", "rcon_host", default_value="127.0.0.1")
+rcon_port = configHelper.read_config(config_file, "rcon", "rcon_port", is_int=True, default_value=27015)
+rcon_password = configHelper.read_config(config_file, "rcon", "rcon_password", default_value="password")
+
+
+
 # Client Config
 wol = configHelper.read_config(client_config_file, "Client", "wol", is_bool=True, default_value=False, comment=config_comments.client_note)
 ip = configHelper.read_config(client_config_file, "Client", "ip", default_value="127.0.0.1", is_int=False, comment=config_comments.client_note)
@@ -140,6 +155,10 @@ cloudflare_cidr, cloudflare_ipv4_netmasks, cloudflare_ipv6_netmasks  = get_cloud
 temp_ban_list = []
 inputs = []
 players = {}
+history = deque(maxlen=8)
+last_reply_time = 0.0
+lock_reply = threading.Lock()
+cooldown = 4.0
 server_start_timestamp = int(time.time())
 
 UPLOAD_FOLDER = 'ord_play/render'
@@ -533,7 +552,35 @@ def allowed_file(filename):
            filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 def allowed_video_file(filename):
     return '.' in filename and \
-           filename.rsplit('.', 1)[1].lower() in ALLOWED_VIDEO_DATA_EXTENSIONS            
+           filename.rsplit('.', 1)[1].lower() in ALLOWED_VIDEO_DATA_EXTENSIONS
+def send_rcon_cmd(cmd):
+    rcon_host = configHelper.read_config(config_file, "rcon", "rcon_host", default_value="127.0.0.1")
+    rcon_port = configHelper.read_config(config_file, "rcon", "rcon_port", is_int=True, default_value=27015)
+    rcon_password = configHelper.read_config(config_file, "rcon", "rcon_password", default_value="password")
+    conn = RconConnection(rcon_host, port=rcon_port, password=rcon_password)
+
+    resp = conn.exec_command(cmd)
+
+    print(resp)
+        
+    return True
+def send_chat_msg_to_ollama(o_client: Client, model, history: list, system_prompt, chat_msg):
+    global last_reply_time
+    with lock_reply:
+        if time.monotonic() - last_reply_time < cooldown:
+            return False
+        last_reply_time = time.monotonic()
+    messages = [{"role": "system", "content": system_prompt}] + list(history) + [{"role": "user", "content": chat_msg}]
+    resp = o_client.chat(model=model, messages=messages, options={"temperature": 0.6, "num_predict": 60})
+
+    reply = resp["message"]["content"]
+    reply = re.sub(r"[\r\n;]+", " ", reply).replace('"', "'").strip()[:160]
+    history.append({"role": "user", "content": chat_msg})
+    history.append({"role": "assistant", "content": reply})
+    send_rcon_cmd(f"bot_say {reply}")
+    o_client.close()
+    return True
+
 init_chat_db(chat_db)
 init_auth_db(auth_db)
 if not os.path.isdir(os.path.join(os.getcwd(), "ssh_key")):
@@ -947,6 +994,14 @@ def chat_send():
     steamid = str(json_data['steamid'])
     message = str(json_data['message']).lower()
     log_chat = configHelper.read_config(config_file, "ORDINANCE", "log_chat", is_bool=True, default_value=False)
+    use_ollama = configHelper.read_config(config_file, "ollama", "use_ollama", is_bool=True, default_value=False)
+    ollama_url = configHelper.read_config(config_file, "ollama", "ollama_url", default_value="http://127.0.0.1:11434")
+    ollama_model = configHelper.read_config(config_file, "ollama", "ollama_model", default_value="qwen2.5:3b")
+    ollama_system_prompt = configHelper.read_config(config_file, "ollama", "ollama_system_prompt", default_value="ADD A PROMPT HERE")
+    if use_ollama:
+        ollama_client = Client(host=ollama_url)
+    else:
+        ollama_client = None
     
     print(player, steamid, message)
     if log_chat:
@@ -959,7 +1014,11 @@ def chat_send():
     valid = False
     send = True
     #time.sleep(1)
-
+    if use_ollama:
+        chat_msg = f"{player}: {message}"
+        #send_chat_msg_to_ollama(o_client=ollama_client, model=ollama_model, history=history, system_prompt=ollama_system_prompt, chat_msg=chat_msg)
+        ollama_chat_thread = threading.Thread(target=send_chat_msg_to_ollama, kwargs={"o_client": ollama_client, "model": ollama_model, "history": history, "system_prompt": ollama_system_prompt, "chat_msg": chat_msg}, daemon=True)
+        ollama_chat_thread.start()
     with sqlite3.connect(chat_db) as conn:
         cursor = conn.cursor()
         cursor.execute("SELECT message, cmd, send_msg FROM chat")
