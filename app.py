@@ -571,9 +571,9 @@ def send_chat_msg_to_ollama(o_client: Client, model, history: list, system_promp
             return False
         last_reply_time = time.monotonic()
     messages = [{"role": "system", "content": system_prompt}] + list(history) + [{"role": "user", "content": chat_msg}]
-    resp = o_client.chat(model=model, messages=messages, options={"temperature": 0.6, "num_predict": 60})
+    resp = o_client.chat(model=model, messages=messages)
 
-    reply = resp["message"]["content"]
+    reply = resp.message.content()
     reply = re.sub(r"[\r\n;]+", " ", reply).replace('"', "'").strip()[:160]
     history.append({"role": "user", "content": chat_msg})
     history.append({"role": "assistant", "content": reply})
