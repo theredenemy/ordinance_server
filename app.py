@@ -579,7 +579,13 @@ def send_chat_msg_to_ollama(o_client: Client, model, history: list, system_promp
     history.append({"role": "assistant", "content": reply})
     send_rcon_cmd(f"cge_say {reply}")
     o_client.close()
-    audit_log(f"chat_msg : {chat_msg} -> reply : {reply}", log_to_console=True)
+    log_msg = f"chat_msg : {chat_msg} -> reply : {reply}"
+    audit_log(log_msg, log_to_console=True)
+    with open("chat_logs.txt", 'a', encoding="utf-8", errors='ignore') as f:
+        ti_c = time.ctime(time.time())
+        time_c = time.strptime(ti_c)
+        f.write(f"{time.strftime("%Y-%m-%d-%H:%M:%S", time_c)} : AI: {reply}\n")
+        f.close()
     return True
 
 init_chat_db(chat_db)
