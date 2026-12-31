@@ -579,7 +579,7 @@ def send_chat_msg_to_ollama(o_client: Client, model, history: list, system_promp
     history.append({"role": "assistant", "content": reply})
     send_rcon_cmd(f"bot_say {reply}")
     o_client.close()
-    audit_log(f"chat_msg : {chat_msg} : reply : {reply}", log_to_console=True)
+    audit_log(f"chat_msg : {chat_msg} -> reply : {reply}", log_to_console=True)
     return True
 
 init_chat_db(chat_db)
