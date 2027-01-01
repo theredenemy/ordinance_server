@@ -160,6 +160,7 @@ last_reply_time = 0.0
 lock_reply = threading.Lock()
 cooldown = 4.0
 server_start_timestamp = int(time.time())
+DISALLOWED_COMMANDS = ['quit', 'exit', 'rcon_password', 'map', 'exec']
 
 UPLOAD_FOLDER = 'ord_play/render'
 ALLOWED_EXTENSIONS = {'dat', 'vtf'}
@@ -563,7 +564,12 @@ def send_rcon_cmd(cmd):
 
     #print(resp)
         
-    return True
+    return resp
+def rcon_ai_tool(cmd: str) -> str:
+    if cmd in DISALLOWED_COMMANDS:
+        return "you're not allowed to use this command"
+    return send_rcon_cmd(cmd)
+    
 def send_chat_msg_to_ollama(o_client: Client, model, history: list, system_prompt, chat_msg):
     global last_reply_time
     with lock_reply:
@@ -574,7 +580,7 @@ def send_chat_msg_to_ollama(o_client: Client, model, history: list, system_promp
         messages = list(history) + [{"role": "user", "content": chat_msg}]
     else:
         messages = [{"role": "system", "content": system_prompt}] + list(history) + [{"role": "user", "content": chat_msg}]
-    resp = o_client.chat(model=model, messages=messages)
+    resp = o_client.chat(model=model, messages=messages, tools=[rcon_ai_tool])
 
     reply = resp.message.content
     reply = re.sub(r"[\r\n;]+", " ", reply).replace('"', "'").strip()[:160]
