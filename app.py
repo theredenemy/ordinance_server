@@ -133,7 +133,7 @@ ip_ban_url = configHelper.read_config(config_file, "ip_ban", "ip_ban_url", defau
 use_ollama = configHelper.read_config(config_file, "ollama", "use_ollama", is_bool=True, default_value=False)
 ollama_url = configHelper.read_config(config_file, "ollama", "ollama_url", default_value="http://127.0.0.1:11434")
 ollama_model = configHelper.read_config(config_file, "ollama", "ollama_model", default_value="qwen2.5:3b")
-ollama_system_prompt = configHelper.read_config(config_file, "ollama", "ollama_system_prompt", default_value="ADD A PROMPT HERE")
+ollama_system_prompt = configHelper.read_config(config_file, "ollama", "ollama_system_prompt", default_value="None")
 # rcon
 rcon_host = configHelper.read_config(config_file, "rcon", "rcon_host", default_value="127.0.0.1")
 rcon_port = configHelper.read_config(config_file, "rcon", "rcon_port", is_int=True, default_value=27015)
@@ -570,7 +570,10 @@ def send_chat_msg_to_ollama(o_client: Client, model, history: list, system_promp
         if time.monotonic() - last_reply_time < cooldown:
             return False
         last_reply_time = time.monotonic()
-    messages = [{"role": "system", "content": system_prompt}] + list(history) + [{"role": "user", "content": chat_msg}]
+    if not system_prompt:
+        messages = list(history) + [{"role": "user", "content": chat_msg}]
+    else:
+        messages = [{"role": "system", "content": system_prompt}] + list(history) + [{"role": "user", "content": chat_msg}]
     resp = o_client.chat(model=model, messages=messages)
 
     reply = resp.message.content

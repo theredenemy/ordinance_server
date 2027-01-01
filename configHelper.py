@@ -22,6 +22,9 @@ def read_config(configfile, section, option, default_value=0, comment=None, is_i
         config.set(section, option, str(default_value))
         write_config(configfile, config, comment=comment)
     
+    value_t = config[section][option]
+    if value_t.lower() == "none":
+        return None
     # get value
     if is_int == True:
         value = config.getint(section, option)
@@ -29,7 +32,6 @@ def read_config(configfile, section, option, default_value=0, comment=None, is_i
         value = config.getboolean(section, option)
     else:
         value = config[section][option]
-    
     return value
 
 
