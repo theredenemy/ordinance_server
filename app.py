@@ -302,9 +302,11 @@ def console():
     while True:
         try:
             global players
+            global history
+            global last_reply_time
             cmd = input()
             if cmd.lower() == "help":
-                print("help\nedit_user\ndel_user\nplayers\ngen_ssh_key\nreset_timestamp\nexit")
+                print(" help\n edit_user\n del_user\n players\n gen_ssh_key\n reset_timestamp\n clear_history\n exit")
             if cmd.lower() == "edit_user":
                 print("ENTER USERNAME\n")
                 user = input()
@@ -329,6 +331,9 @@ def console():
             if cmd.lower() == "reset_timestamp":
                 global server_start_timestamp
                 server_start_timestamp = time.time()
+            if cmd.lower() == "clear_history":
+                history = deque(maxlen=8)
+                last_reply_time = 0.0
             if cmd.lower() == "exit":
                 print("shutdown\n")
                 os._exit(0)
