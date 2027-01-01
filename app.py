@@ -565,25 +565,56 @@ def send_rcon_cmd(cmd):
     #print(resp)
         
     return resp
-def rcon_ai_tool(cmd: str) -> str:
+def send_rcon_ai_tool(cmd: str) -> str:
     if cmd in DISALLOWED_COMMANDS:
         return "you're not allowed to use this command"
     return send_rcon_cmd(cmd)
  
 def send_chat_msg_to_ollama(o_client: Client, model, history: list, system_prompt, chat_msg):
     global last_reply_time
-    global cmd_list
+    a_tools = {"send_rcon_ai_tool": send_rcon_ai_tool}
+    messages = []
     with lock_reply:
         if time.monotonic() - last_reply_time < cooldown:
             return False
         last_reply_time = time.monotonic()
-    if not system_prompt:
-        messages = list(history) + [{"role": "user", "content": chat_msg}]
-    else:
-        messages = [{"role": "system", "content": system_prompt}] + list(history) + [{"role": "user", "content": chat_msg}]
-    resp = o_client.chat(model=model, messages=messages, tools=[rcon_ai_tool])
+    
+    if system_prompt:
+        messages.append({"role": "system", "content": system_prompt})
+    messages.extend(history)
+    messages.append({"role": "user", "content": chat_msg})
+    for i in range(4):
+        resp = o_client.chat(model=model, messages=messages, tools=[send_rcon_ai_tool])
 
-    reply = resp.message.content
+        msg = resp.message
+        messages.append(msg)
+
+        if not msg.tool_calls:
+            break
+
+        for call in msg.tool_calls:
+            fn = a_tools.get(call.function.name)
+            args = call.function.arguments or {}
+
+            try:
+                if fn:
+                    res = fn(**args)
+                else:
+                    res = f"unknown tool: {call.function.name}"
+            except Exception as e:
+                res = f"tool error {e}"
+            if isinstance(res, str):
+                res_msg = res
+            else:
+                res_msg = json.dumps(res)
+            
+            
+            messages.append({"role": "tool", "tool_name": call.function.name, "content": res_msg})
+
+    if msg and msg.content:
+        reply = msg.content
+    else:
+        reply = ""
     reply = re.sub(r"[\r\n;]+", " ", reply).replace('"', "'").strip()[:160]
     history.append({"role": "user", "content": chat_msg})
     history.append({"role": "assistant", "content": reply})
