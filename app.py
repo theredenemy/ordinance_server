@@ -565,7 +565,16 @@ def send_rcon_cmd(cmd):
     #print(resp)
         
     return resp
-def send_rcon_ai_tool(cmd: str) -> str:
+def send_rcon_ai_tool(raw) -> str:
+    if isinstance(raw, dict):
+        for key in ("value", "cmd", "command"):
+            if key in raw:
+                cmd = raw[key]
+                break
+    else:
+        cmd = raw
+
+    print(cmd)
     if cmd in DISALLOWED_COMMANDS:
         return "you're not allowed to use this command"
     return send_rcon_cmd(cmd)
@@ -603,13 +612,11 @@ def send_chat_msg_to_ollama(o_client: Client, model, history: list, system_promp
                     res = f"unknown tool: {call.function.name}"
             except Exception as e:
                 res = f"tool error {e}"
-            if isinstance(res, str):
-                res_msg = res
-            else:
-                res_msg = json.dumps(res)
+                traceback.print_exc()
+            res_msg = str(res)
             
-            
-            messages.append({"role": "tool", "tool_name": call.function.name, "content": res_msg})
+            print(res)
+            messages.append({"role": "tool", "tool_name": str(call.function.name or ""), "content": res_msg})
 
     if msg and msg.content:
         reply = msg.content
