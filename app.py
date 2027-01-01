@@ -578,7 +578,7 @@ def send_chat_msg_to_ollama(o_client: Client, model, history: list, system_promp
             return False
         last_reply_time = time.monotonic()
     if not system_prompt:
-        messages = list(history) + "COMMANDS" + list(cmd_list) + [{"role": "user", "content": chat_msg}]
+        messages = list(history) + list(cmd_list) + [{"role": "user", "content": chat_msg}]
     else:
         messages = [{"role": "system", "content": system_prompt}] + list(history) + [{"role": "user", "content": chat_msg}]
     resp = o_client.chat(model=model, messages=messages, tools=[rcon_ai_tool])
