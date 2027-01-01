@@ -46,7 +46,7 @@ from pyzbar.pyzbar import decode
 import config_comments
 from ollama import Client
 from collections import deque
-from srcds.rcon import RconConnection
+from valve.rcon import RCON
 
 no_log_endpoints = ["/server/status", "/ord/players/api/senddata", "/ord/players/api/clear"]
 config_file = "ORDINANCE.ini"
@@ -555,16 +555,21 @@ def allowed_video_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in ALLOWED_VIDEO_DATA_EXTENSIONS
 def send_rcon_cmd(cmd):
-    rcon_host = configHelper.read_config(config_file, "rcon", "rcon_host", default_value="127.0.0.1")
-    rcon_port = configHelper.read_config(config_file, "rcon", "rcon_port", is_int=True, default_value=27015)
-    rcon_password = configHelper.read_config(config_file, "rcon", "rcon_password", default_value="password")
-    conn = RconConnection(rcon_host, port=rcon_port, password=rcon_password)
-
-    resp = conn.exec_command(cmd)
+    try:
+        rcon_host = configHelper.read_config(config_file, "rcon", "rcon_host", default_value="127.0.0.1")
+        rcon_port = configHelper.read_config(config_file, "rcon", "rcon_port", is_int=True, default_value=27015)
+        rcon_password = configHelper.read_config(config_file, "rcon", "rcon_password", default_value="password")
+        with RCON((rcon_host, rcon_port), rcon_password) as com:
+            resp = com(cmd)
+    except Exception as e:
+        resp = str(e)
 
     #print(resp)
         
     return resp
+
+
+
 def send_rcon_ai_tool(raw) -> str:
     if isinstance(raw, dict):
         for key in ("value", "cmd", "command"):
