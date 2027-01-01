@@ -7,7 +7,7 @@ srctools==2.7.0
 paramiko==5.1.0
 pyzbar==0.1.9
 qrcode[all]==8.3.1
-numpy==2.5.5
+numpy==2.6.0
 pillow==13.0.0
 typing_extensions==4.16.0
 python-valve==0.2.1
