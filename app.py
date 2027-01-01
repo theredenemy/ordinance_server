@@ -569,7 +569,7 @@ def rcon_ai_tool(cmd: str) -> str:
     if cmd in DISALLOWED_COMMANDS:
         return "you're not allowed to use this command"
     return send_rcon_cmd(cmd)
-    
+cvar_list = send_rcon_cmd("cvarlist")  
 def send_chat_msg_to_ollama(o_client: Client, model, history: list, system_prompt, chat_msg):
     global last_reply_time
     with lock_reply:
@@ -577,7 +577,7 @@ def send_chat_msg_to_ollama(o_client: Client, model, history: list, system_promp
             return False
         last_reply_time = time.monotonic()
     if not system_prompt:
-        messages = list(history) + [{"role": "user", "content": chat_msg}]
+        messages = list(history) + cvar_list + [{"role": "user", "content": chat_msg}]
     else:
         messages = [{"role": "system", "content": system_prompt}] + list(history) + [{"role": "user", "content": chat_msg}]
     resp = o_client.chat(model=model, messages=messages, tools=[rcon_ai_tool])
