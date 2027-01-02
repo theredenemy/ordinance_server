@@ -134,7 +134,7 @@ use_ollama = configHelper.read_config(config_file, "ollama", "use_ollama", is_bo
 ollama_url = configHelper.read_config(config_file, "ollama", "ollama_url", default_value="http://127.0.0.1:11434")
 ollama_model = configHelper.read_config(config_file, "ollama", "ollama_model", default_value="qwen2.5:3b")
 ollama_system_prompt = configHelper.read_config(config_file, "ollama", "ollama_system_prompt", default_value="None")
-ollama_think = configHelper.read_config(config_file, "ollama", "ollama_system_prompt", is_bool=True, default_value=False)
+ollama_think = configHelper.read_config(config_file, "ollama", "ollama_think", is_bool=True, default_value=False)
 # rcon
 rcon_host = configHelper.read_config(config_file, "rcon", "rcon_host", default_value="127.0.0.1")
 rcon_port = configHelper.read_config(config_file, "rcon", "rcon_port", is_int=True, default_value=27015)
@@ -1072,7 +1072,7 @@ def chat_send():
     ollama_url = configHelper.read_config(config_file, "ollama", "ollama_url", default_value="http://127.0.0.1:11434")
     ollama_model = configHelper.read_config(config_file, "ollama", "ollama_model", default_value="qwen2.5:3b")
     ollama_system_prompt = configHelper.read_config(config_file, "ollama", "ollama_system_prompt", default_value="ADD A PROMPT HERE")
-    ollama_think = configHelper.read_config(config_file, "ollama", "ollama_system_prompt", is_bool=True, default_value=False)
+    ollama_think = configHelper.read_config(config_file, "ollama", "ollama_think", is_bool=True, default_value=False)
     if use_ollama:
         ollama_client = Client(host=ollama_url)
     else:
