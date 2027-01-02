@@ -47,6 +47,7 @@ import config_comments
 from ollama import Client
 from collections import deque
 from valve.rcon import RCON
+import inspect
 
 no_log_endpoints = ["/server/status", "/ord/players/api/senddata", "/ord/players/api/clear"]
 config_file = "ORDINANCE.ini"
@@ -624,6 +625,10 @@ def send_chat_msg_to_ollama(o_client: Client, model, history: list, system_promp
 
             try:
                 if fn:
+                    sig = inspect.signature(fn)
+                    for k, v in (args or {}).items():
+                        if k in sig.parameters:
+                            args[k] = v
                     res = fn(**args)
                 else:
                     res = f"unknown tool: {call.function.name}"
