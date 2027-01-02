@@ -574,7 +574,13 @@ def send_rcon_cmd(cmd):
     return resp
 
 
-
+def log_ai(msg):
+    with open("ai_logs.txt", 'a', encoding="utf-8", errors='ignore') as f:
+        ti_c = time.ctime(time.time())
+        time_c = time.strptime(ti_c)
+        f.write(f"{time.strftime("%Y-%m-%d-%H:%M:%S", time_c)} : {msg}")
+        f.close()
+    return True
 def send_rcon_ai_tool(raw) -> str:
     if isinstance(raw, dict):
         for key in ("value", "cmd", "command"):
@@ -627,9 +633,11 @@ def send_chat_msg_to_ollama(o_client: Client, model, history: list, system_promp
             
             print(res)
             messages.append({"role": "tool", "tool_name": str(call.function.name or ""), "content": res_msg})
-
+    if msg and msg.thinking:
+        log_ai(f"THINK : {msg.thinking}")
     if msg and msg.content:
         reply = msg.content
+        log_ai(f"REPLY : {msg.content}")
     else:
         reply = ""
     reply = re.sub(r"[\r\n;]+", " ", reply).replace('"', "'").strip()[:160]
