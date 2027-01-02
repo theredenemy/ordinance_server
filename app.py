@@ -134,6 +134,7 @@ use_ollama = configHelper.read_config(config_file, "ollama", "use_ollama", is_bo
 ollama_url = configHelper.read_config(config_file, "ollama", "ollama_url", default_value="http://127.0.0.1:11434")
 ollama_model = configHelper.read_config(config_file, "ollama", "ollama_model", default_value="qwen2.5:3b")
 ollama_system_prompt = configHelper.read_config(config_file, "ollama", "ollama_system_prompt", default_value="None")
+ollama_think = configHelper.read_config(config_file, "ollama", "ollama_system_prompt", is_bool=True, default_value=False)
 # rcon
 rcon_host = configHelper.read_config(config_file, "rcon", "rcon_host", default_value="127.0.0.1")
 rcon_port = configHelper.read_config(config_file, "rcon", "rcon_port", is_int=True, default_value=27015)
@@ -595,7 +596,7 @@ def send_rcon_ai_tool(raw) -> str:
         return "you're not allowed to use this command"
     return send_rcon_cmd(cmd)
  
-def send_chat_msg_to_ollama(o_client: Client, model, history: list, system_prompt, chat_msg):
+def send_chat_msg_to_ollama(o_client: Client, model, history: list, system_prompt, think: bool, chat_msg):
     global last_reply_time
     a_tools = {"send_rcon_ai_tool": send_rcon_ai_tool}
     messages = []
@@ -609,7 +610,7 @@ def send_chat_msg_to_ollama(o_client: Client, model, history: list, system_promp
     messages.extend(history)
     messages.append({"role": "user", "content": chat_msg})
     for i in range(4):
-        resp = o_client.chat(model=model, messages=messages, tools=[send_rcon_ai_tool])
+        resp = o_client.chat(model=model, messages=messages, think=think, tools=[send_rcon_ai_tool])
 
         msg = resp.message
         messages.append(msg)
@@ -1071,6 +1072,7 @@ def chat_send():
     ollama_url = configHelper.read_config(config_file, "ollama", "ollama_url", default_value="http://127.0.0.1:11434")
     ollama_model = configHelper.read_config(config_file, "ollama", "ollama_model", default_value="qwen2.5:3b")
     ollama_system_prompt = configHelper.read_config(config_file, "ollama", "ollama_system_prompt", default_value="ADD A PROMPT HERE")
+    ollama_think = configHelper.read_config(config_file, "ollama", "ollama_system_prompt", is_bool=True, default_value=False)
     if use_ollama:
         ollama_client = Client(host=ollama_url)
     else:
@@ -1090,7 +1092,7 @@ def chat_send():
     if use_ollama:
         chat_msg = f"{player}: {message}"
         #send_chat_msg_to_ollama(o_client=ollama_client, model=ollama_model, history=history, system_prompt=ollama_system_prompt, chat_msg=chat_msg)
-        ollama_chat_thread = threading.Thread(target=send_chat_msg_to_ollama, kwargs={"o_client": ollama_client, "model": ollama_model, "history": history, "system_prompt": ollama_system_prompt, "chat_msg": chat_msg}, daemon=True)
+        ollama_chat_thread = threading.Thread(target=send_chat_msg_to_ollama, kwargs={"o_client": ollama_client, "model": ollama_model, "history": history, "system_prompt": ollama_system_prompt, "think": ollama_think, "chat_msg": chat_msg}, daemon=True)
         ollama_chat_thread.start()
     with sqlite3.connect(chat_db) as conn:
         cursor = conn.cursor()
