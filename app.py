@@ -579,7 +579,7 @@ def log_ai(msg):
     with open("ai_logs.txt", 'a', encoding="utf-8", errors='ignore') as f:
         ti_c = time.ctime(time.time())
         time_c = time.strptime(ti_c)
-        f.write(f"{time.strftime("%Y-%m-%d-%H:%M:%S", time_c)} : {msg}")
+        f.write(f"{time.strftime("%Y-%m-%d-%H:%M:%S", time_c)} : {msg}\n")
         f.close()
     return True
 def send_rcon_ai_tool(raw) -> str:
